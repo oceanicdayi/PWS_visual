@@ -64,18 +64,68 @@ let layers = {
 // Render Event List
 const eventsListEl = document.getElementById('eventsList');
 
-earthquakeData.forEach(event => {
-    const el = document.createElement('div');
-    el.className = 'event-item';
-    el.innerHTML = `
-        <div class="event-top">
-            <span class="event-mag" style="background-color: ${getMagColor(event.reports[0].epicenter.mag)}">M${event.reports[0].epicenter.mag.toFixed(1)}</span>
-            <span class="event-time">${event.time}</span>
-        </div>
-        <div class="event-id">ID: ${event.id} (${event.reports.length} reports)</div>
-    `;
-    el.addEventListener('click', () => selectEvent(event, el));
-    eventsListEl.appendChild(el);
+function renderEvents(events) {
+    eventsListEl.innerHTML = ''; // Clear list
+
+    events.forEach(event => {
+        const el = document.createElement('div');
+        el.className = 'event-item';
+        el.innerHTML = `
+            <div class="event-top">
+                <span class="event-mag" style="background-color: ${getMagColor(event.reports[0].epicenter.mag)}">M${event.reports[0].epicenter.mag.toFixed(1)}</span>
+                <span class="event-time">${event.time}</span>
+            </div>
+            <div class="event-id">ID: ${event.id} (${event.reports.length} reports)</div>
+        `;
+        el.addEventListener('click', () => selectEvent(event, el));
+        eventsListEl.appendChild(el);
+    });
+}
+
+// Initial Render
+renderEvents(earthquakeData);
+
+// Filters Logic
+const startDateInput = document.getElementById('startDate');
+const endDateInput = document.getElementById('endDate');
+const minMagInput = document.getElementById('minMag');
+const magValueDisplay = document.getElementById('magValue');
+
+// Parse date helper (YYYY/MM/DD HH:mm:ss -> Date Object)
+const parseDate = (str) => {
+    // 2022/01/04 07:17:30.25 -> 2022-01-04T07:17:30.25
+    return new Date(str.replace(/\//g, '-').replace(' ', 'T'));
+};
+
+const filterEvents = () => {
+    const minMag = parseFloat(minMagInput.value);
+    const start = startDateInput.value ? new Date(startDateInput.value) : null;
+    const end = endDateInput.value ? new Date(endDateInput.value) : null;
+
+    // Set end date to end of day if present
+    if (end) end.setHours(23, 59, 59, 999);
+
+    const filtered = earthquakeData.filter(event => {
+        const mag = event.reports[0].epicenter.mag;
+        const time = parseDate(event.time);
+
+        if (mag < minMag) return false;
+        if (start && time < start) return false;
+        if (end && time > end) return false;
+
+        return true;
+    });
+
+    renderEvents(filtered);
+    magValueDisplay.innerText = minMag;
+};
+
+// Event Listeners
+startDateInput.addEventListener('change', filterEvents);
+endDateInput.addEventListener('change', filterEvents);
+minMagInput.addEventListener('input', () => {
+    magValueDisplay.innerText = minMagInput.value;
+    filterEvents();
 });
 
 // Select Event
