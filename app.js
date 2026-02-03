@@ -32,7 +32,7 @@ const getPGAColor = (pga) => {
     // Let's assume standard PGA (Gal) coloring typically used in Taiwan/Japan heatmaps.
     // Low: Blue/Green. High: Youtube-like heatmap (Purple/Red).
     // Let's use a dynamic gradient logic.
-    
+
     if (pga < 2.5) return '#4f46e5'; // Indigo (Very weak) - using for < 2.5 roughly intensity 1-2
     if (pga < 8) return '#0ea5e9'; // Sky Blue (Weak) - roughly intensity 3
     if (pga < 25) return '#22c55e'; // Green (Light) - roughly intensity 4
@@ -42,13 +42,15 @@ const getPGAColor = (pga) => {
 };
 
 // Initialize Map
+// If using a paid tile provider (e.g. Mapbox, Google), place API Token here:
+// const API_TOKEN = "*********"; // Sensitive data redacted as per security policy
 const map = L.map('map').setView([23.8, 121.0], 7);
 
 // Using CartoDB Dark Matter tiles for premium look
 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-	attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-	subdomains: 'abcd',
-	maxZoom: 20
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 20
 }).addTo(map);
 
 // State
@@ -81,27 +83,27 @@ function selectEvent(event, el) {
     // UI Active State
     document.querySelectorAll('.event-item').forEach(e => e.classList.remove('active'));
     el.classList.add('active');
-    
+
     currentEvent = event;
     currentReportIndex = event.reports.length - 1; // Default to final report
-    
+
     // Show Overlay
     document.getElementById('infoOverlay').style.display = 'block';
-    
+
     // Setup Slider
     const slider = document.getElementById('timelineSlider');
     slider.max = event.reports.length - 1;
     slider.value = currentReportIndex;
-    
+
     renderReport();
 }
 
 // Render Specific Report on Map
 function renderReport() {
     if (!currentEvent) return;
-    
+
     const report = currentEvent.reports[currentReportIndex];
-    
+
     // Update Stats
     document.getElementById('eventTitle').innerText = `Event: ${currentEvent.id}`;
     document.getElementById('eventTime').innerText = formatTime(report.origin_time);
@@ -110,11 +112,11 @@ function renderReport() {
     document.getElementById('eventDepth').innerText = `${report.epicenter.depth} km`;
     document.getElementById('reportCount').innerText = `#${report.nth} (${report.type})`;
     document.getElementById('timelineStatus').innerText = `Report ${currentReportIndex + 1} of ${currentEvent.reports.length}`;
-    
+
     // Clear Layers
     if (layers.epicenter) map.removeLayer(layers.epicenter);
     layers.stations.clearLayers();
-    
+
     // Draw Epicenter (Star or Large Circle)
     // Custom Icon for Star would be better, but circle is easier for now
     layers.epicenter = L.circleMarker([report.epicenter.lat, report.epicenter.lon], {
@@ -131,9 +133,9 @@ function renderReport() {
         Lon: ${report.epicenter.lon}<br>
         Lat: ${report.epicenter.lat}
     `);
-    
+
     // Animate Pulse (CSS class could be added if using L.divIcon)
-    
+
     // Draw Stations
     report.sites.forEach(site => {
         const color = getPGAColor(site.pga);
@@ -150,7 +152,7 @@ function renderReport() {
             SI: ${site.si.toFixed(2)}
         `);
     });
-    
+
     // Map View Logic (Center on epicenter on first load of event, or keep user view?)
     // Let's pan to epicenter if it's the first time viewing this event, 
     // but maybe not every time we slide the slider.
