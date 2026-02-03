@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earthquake Visualization</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+     
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="header">
+                <h1>Seismic Visualizer</h1>
+                <p>Earthquake Early Warning Logs</p>
+            </div>
+            
+            <div class="events-list" id="eventsList">
+                <!-- Event items will be injected here -->
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div id="map"></div>
+            
+            <!-- Info / Timeline Overlay -->
+            <div class="info-overlay" id="infoOverlay" style="display: none;">
+                <div class="event-details">
+                    <h2 id="eventTitle">Event ID</h2>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="label">Time</span>
+                            <span class="value" id="eventTime">--:--:--</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">Mag</span>
+                            <span class="value magnitude" id="eventMag">-.-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">Depth</span>
+                            <span class="value" id="eventDepth">-- km</span>
+                        </div>
+                         <div class="stat-item">
+                            <span class="label">Report</span>
+                            <span class="value" id="reportCount">#0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="timeline-control">
+                    <div class="timeline-labels">
+                        <span id="prevReport" class="nav-btn">◀ Prev</span>
+                        <span id="timelineStatus">Report 1 of 5</span>
+                        <span id="nextReport" class="nav-btn">Next ▶</span>
+                    </div>
+                    <input type="range" id="timelineSlider" min="0" max="0" value="0">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+     
+    <!-- Data -->
+    <script src="data.js"></script>
+    
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
